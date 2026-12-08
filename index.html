@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>saduwa hetshot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+Sinhala:wght@600;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'JetBrains Mono', 'Noto Sans Sinhala', monospace;
+      background: radial-gradient(circle at top, #1d122b 0%, #06080f 65%);
+      color: #f8fafc;
+      min-height: 100vh;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    .box {
+      width: 100%;
+      max-width: 680px;
+      background: rgba(13, 18, 32, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+    }
+
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      flex-wrap: wrap;
+    }
+
+    .head h1 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ff7eb6;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(0, 229, 255, 0.14);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      color: #67e8f9;
+      font-weight: 700;
+    }
+
+    label {
+      display: block;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      margin-top: 10px;
+      margin-bottom: 5px;
+    }
+
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      background: #060912;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      outline: none;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    button {
+      border: none;
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-login {
+      background: linear-gradient(135deg, #ff2a55, #ff9500);
+      color: #fff;
+    }
+
+    .btn-cyan {
+      background: #00e5ff;
+      color: #041019;
+    }
+
+    .btn-dark {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    .msg {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      padding: 9px 12px;
+      border-radius: 11px;
+      display: none;
+    }
+
+    .msg.err {
+      display: block;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .msg.ok {
+      display: block;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #a7f3d0;
+    }
+
+    #dashboardArea {
+      display: none;
+      margin-top: 12px;
+    }
+
+    #dashboardArea.active {
+      display: block;
+    }
+
+    .console-out {
+      margin-top: 12px;
+      background: #04060c;
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      border-radius: 12px;
+      padding: 11px;
+      min-height: 110px;
+      font-size: 0.76rem;
+      line-height: 1.55;
+      color: #67e8f9;
+      white-space: pre-line;
+    }
+
+    /* Draggable Floating Boru Panel Bar */
+    .floating-bar {
+      display: none;
+      position: fixed;
+      top: 18px;
+      left: 14px;
+      z-index: 999;
+      width: 256px;
+      background: rgba(10, 14, 26, 0.94);
+      border: 1px solid rgba(255, 42, 85, 0.65);
+      border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .floating-bar.active {
+      display: block;
+    }
+
+    .float-header {
+      background: linear-gradient(90deg, rgba(255, 42, 85, 0.35), rgba(0, 229, 255, 0.25));
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #fff;
+      cursor: grab;
+    }
+
+    .float-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.74rem;
+    }
+
+    .float-body.collapsed {
+      display: none;
+    }
+
+    .float-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 6px 8px;
+      border-radius: 8px;
+    }
+
+    .mini-btn {
+      padding: 3px 7px;
+      font-size: 0.68rem;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="head">
+      <h1>saduwa hetshot</h1>
+      <div class="badge">PRANK BAR</div>
+    </div>
+
+    <div id="loginArea">
+      <p style="font-size: 0.78rem; color: #94a3b8; line-height: 1.5;">
+        ඔයා දෙන Username සහ Access Key එක හරියටම ගැහුවොත් විතරක් <strong>saduwa hetshot</strong> bar එක unlock වෙයි.
+      </p>
+
+      <label for="inUser">Username</label>
+      <input type="text" id="inUser" placeholder="Username ඇතුළත් කරන්න" autocomplete="off" />
+
+      <label for="inKey">Access Key</label>
+      <input type="password" id="inKey" placeholder="Access Key ඇතුළත් කරන්න" autocomplete="off" />
+
+      <div class="btn-row">
+        <button class="btn-login" id="btnUnlock">🔓 Unlock saduwa hetshot</button>
+      </div>
+
+      <div id="authMsg" class="msg"></div>
+    </div>
+
+    <div id="dashboardArea">
+      <div class="msg ok" style="display: block;">
+        ✅ Unlocked! Screen එකේ උඩ පේන <strong>saduwa hetshot</strong> bar එක ඇඟිල්ලෙන් drag කරලා move කරන්න පුළුවන්.
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-cyan" id="btnToggleBar">👁 Show / Hide Bar</button>
+        <button class="btn-login" id="btnPrankReveal">😂 Prank Reveal</button>
+        <button class="btn-dark" id="btnLockPanel">🔒 Lock</button>
+      </div>
+
+      <div id="logBox" class="console-out">[READY] saduwa hetshot fake panel active (harmless simulation).</div>
+    </div>
+  </div>
+
+  <!-- Draggable Floating Boru Panel Bar -->
+  <div id="floatingBar" class="floating-bar">
+    <div id="floatDragHandle" class="float-header">
+      <span>⋮⋮ saduwa hetshot</span>
+      <button class="mini-btn" id="btnCollapse">─</button>
+    </div>
+    <div id="floatBody" class="float-body">
+      <div class="float-row">
+        <span>Fake Aim Lock</span>
+        <input type="checkbox" class="f-sw" data-label="Fake Aim Lock" />
+      </div>
+      <div class="float-row">
+        <span>Fake Speed Boost</span>
+        <input type="checkbox" class="f-sw" data-label="Fake Speed Boost" />
+      </div>
+      <div class="float-row">
+        <span>Fake No Recoil</span>
+        <input type="checkbox" class="f-sw" data-label="Fake No Recoil" />
+      </div>
+      <button class="btn-cyan" id="btnFloatInject" style="padding: 7px 10px; font-size: 0.72rem;">⚡ Fake Inject</button>
+    </div>
+  </div>
+
+  <script>
+    // ඔයාට ඕන Username සහ Key එක මෙතනට දාන්න:
+    const ALLOWED_USER = 'sadaru';
+    const ALLOWED_KEY = '1234';
+
+    const btnUnlock = document.getElementById('btnUnlock');
+    const authMsg = document.getElementById('authMsg');
+    const loginArea = document.getElementById('loginArea');
+    const dashboardArea = document.getElementById('dashboardArea');
+    const floatingBar = document.getElementById('floatingBar');
+    const floatBody = document.getElementById('floatBody');
+    const logBox = document.getElementById('logBox');
+
+    btnUnlock.addEventListener('click', () => {
+      const u = document.getElementById('inUser').value.trim();
+      const k = document.getElementById('inKey').value.trim();
+
+      if (u === ALLOWED_USER && k === ALLOWED_KEY) {
+        authMsg.className = 'msg';
+        authMsg.textContent = '';
+        loginArea.style.display = 'none';
+        dashboardArea.classList.add('active');
+        floatingBar.classList.add('active');
+        logBox.textContent = `[UNLOCKED] saduwa hetshot ready! Bar එක drag කරලා test කරන්න.`;
+      } else {
+        authMsg.className = 'msg err';
+        authMsg.textContent = '❌ ACCESS DENIED — Username හෝ Access Key වැරදියි!';
+      }
+    });
+
+    document.getElementById('btnToggleBar').addEventListener('click', () => {
+      floatingBar.classList.toggle('active');
+    });
+
+    document.getElementById('btnCollapse').addEventListener('click', (e) => {
+      e.stopPropagation();
+      floatBody.classList.toggle('collapsed');
+    });
+
+    document.querySelectorAll('.f-sw').forEach(sw => {
+      sw.addEventListener('change', () => {
+        logBox.textContent += `\n> ${sw.dataset.label}: ${sw.checked ? 'ON (Fake)' : 'OFF'}`;
+      });
+    });
+
+    document.getElementById('btnFloatInject').addEventListener('click', () => {
+      logBox.textContent =
+        '> saduwa hetshot fake bar injected...\n> 0 real files touched...\n> 😂 Boru prank bar simulation complete!';
+    });
+
+    document.getElementById('btnPrankReveal').addEventListener('click', () => {
+      logBox.textContent =
+        '😂 GOTCHA! saduwa hetshot කියන්නේ ඇත්තටම වැඩ කරන injector එකක් නෙවෙයි — Sadaru හදපු harmless prank bar එකක් විතරයි!';
+    });
+
+    document.getElementById('btnLockPanel').addEventListener('click', () => {
+      floatingBar.classList.remove('active');
+      dashboardArea.classList.remove('active');
+      loginArea.style.display = 'block';
+      document.getElementById('inUser').value = '';
+      document.getElementById('inKey').value = '';
+    });
+
+    // Drag floating bar smoothly on mobile touch & mouse
+    const handle = document.getElementById('floatDragHandle');
+    let dragging = false;
+    let dx = 0;
+    let dy = 0;
+
+    handle.addEventListener('pointerdown', (e) => {
+      if (e.target.id === 'btnCollapse') return;
+      dragging = true;
+      const rect = floatingBar.getBoundingClientRect();
+      dx = e.clientX - rect.left;
+      dy = e.clientY - rect.top;
+      handle.setPointerCapture(e.pointerId);
+    });
+
+    handle.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const maxX = window.innerWidth - floatingBar.offsetWidth - 6;
+      const maxY = window.innerHeight - floatingBar.offsetHeight - 6;
+      const nextX = Math.max(6, Math.min(maxX, e.clientX - dx));
+      const nextY = Math.max(6, Math.min(maxY, e.clientY - dy));
+      floatingBar.style.left = `${nextX}px`;
+      floatingBar.style.top = `${nextY}px`;
+    });
+
+    handle.addEventListener('pointerup', () => {
+      dragging = false;
+    });
+  </script>
+</body>
+</html>
